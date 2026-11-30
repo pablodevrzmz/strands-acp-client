@@ -717,3 +717,15 @@ async def test_the_models_directory_stays_inside_the_tools(make_tool, run_tool, 
 
     _, free = await run_tool(make_tool(confine_cwd=False), task="note", cwd=str(outside))
     assert result_text(free) == f"Working directory: {os.path.realpath(outside)}"
+
+
+def test_the_client_answers_every_method_of_the_installed_sdk() -> None:
+    # A new SDK release can add a method agents may call. This fails here, by name, instead of
+    # in front of a user.
+    from acp import Client
+
+    from strands_acp_client._client import StrandsAcpClient
+
+    expected = {name for name, value in vars(Client).items() if callable(value) and not name.startswith("_")}
+    missing = sorted(name for name in expected if name not in vars(StrandsAcpClient))
+    assert not missing, f"StrandsAcpClient does not implement: {missing}"
