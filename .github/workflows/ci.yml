@@ -160,8 +160,8 @@ jobs:
 
       - name: Update SDK to latest
         run: |
-          hatch run pip install --upgrade strands-agents
-          hatch run pip show strands-agents
+          hatch run pip install --upgrade strands-agents agent-client-protocol
+          hatch run pip show strands-agents agent-client-protocol | grep -E "^(Name|Version)"
 
       - name: Type check
         run: hatch run typecheck

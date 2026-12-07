@@ -11,12 +11,10 @@ from acp.interfaces import Agent
 from acp.schema import (
     AgentMessageChunk,
     AgentThoughtChunk,
-    ConnectMcpResponse,
     CreateElicitationResponse,
     CreateTerminalResponse,
     DeclineElicitationResponse,
     DeniedOutcome,
-    DisconnectMcpResponse,
     ElicitationMode,
     EnvVariable,
     KillTerminalResponse,
@@ -292,20 +290,24 @@ class StrandsAcpClient(Client):
     async def kill_terminal(self, session_id: str, terminal_id: str, **kwargs: Any) -> KillTerminalResponse | None:
         raise RequestError.method_not_found("terminal/kill")
 
-    async def connect_mcp(self, server_id: str, **kwargs: Any) -> ConnectMcpResponse:
+    # The MCP-over-ACP methods changed between SDK 1.0 and 1.1 (connect and disconnect went away,
+    # ``mcp/message`` took new parameters), so these accept whatever either version passes.
+
+    async def connect_mcp(self, *args: Any, **kwargs: Any) -> Any:
         raise RequestError.method_not_found("mcp/connect")
 
-    async def disconnect_mcp(self, connection_id: str, **kwargs: Any) -> DisconnectMcpResponse:
+    async def disconnect_mcp(self, *args: Any, **kwargs: Any) -> Any:
         raise RequestError.method_not_found("mcp/disconnect")
 
-    async def mcp_message(
-        self, connection_id: str, method: str, params: dict[str, Any] | None = None, **kwargs: Any
-    ) -> Any:
+    async def mcp_message(self, *args: Any, **kwargs: Any) -> Any:
         raise RequestError.method_not_found("mcp/message")
 
-    async def notify_mcp(
-        self, connection_id: str, method: str, params: dict[str, Any] | None = None, **kwargs: Any
-    ) -> None:
+    async def notify_mcp(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+    async def auth_status_update(self, *args: Any, **kwargs: Any) -> None:
+        # Sent by agents since SDK 1.1. A sign-in the agent needs already fails the start with a
+        # clear error, so there is nothing to do with the status itself.
         return None
 
     async def ext_method(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
